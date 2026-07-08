@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Practice Activity: Market Signal Challenge</title>
+<style>
+  :root{
+    --teal:#0f766e;
+    --teal-soft:#e6f4f1;
+    --coral:#e2603f;
+    --ink:#1d2b29;
+    --paper:#ffffff;
+    --sand:#faf7f0;
+    --line:#e6e1d6;
+    --grey:#5c6663;
+    --ok:#0f766e;
+    --okbg:#e6f4f1;
+    --no:#c0453a;
+    --nobg:#fbeae6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:'Plus Jakarta Sans','Segoe UI',system-ui,Arial,sans-serif;
+    background:var(--sand);color:var(--ink);line-height:1.6;padding:38px 16px 72px;
+  }
+  .wrap{max-width:760px;margin:0 auto;}
+
+  header{margin-bottom:20px;}
+  .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--grey);}
+  .eyebrow b{color:var(--teal);font-weight:700;}
+  h1{font-size:30px;font-weight:800;line-height:1.12;margin:10px 0 6px;letter-spacing:-.01em;}
+  .sub{font-size:15px;color:var(--grey);max-width:580px;}
+
+  /* step pills */
+  .steps{display:flex;align-items:center;gap:0;margin:24px 0 26px;}
+  .pill{display:flex;align-items:center;gap:9px;flex:1;}
+  .pill .dot{width:30px;height:30px;border-radius:50%;background:var(--paper);border:2px solid var(--line);color:var(--grey);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:.25s;}
+  .pill .lbl{font-size:12.5px;font-weight:600;color:var(--grey);}
+  .pill .line{flex:1;height:2px;background:var(--line);margin:0 8px;}
+  .pill.active .dot{background:var(--coral);border-color:var(--coral);color:#fff;}
+  .pill.done .dot{background:var(--teal);border-color:var(--teal);color:#fff;}
+  .pill.active .lbl{color:var(--coral);}
+  .pill.done .lbl{color:var(--teal);}
+
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:28px 30px 30px;box-shadow:0 4px 16px rgba(30,60,55,.05);}
+
+  .stag{display:inline-flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);font-weight:800;margin-bottom:12px;}
+  .stag::before{content:"";width:22px;height:2px;background:var(--coral);display:inline-block;}
+  .sname{font-size:21px;font-weight:800;margin-bottom:10px;}
+  .stext{font-size:15.5px;color:#31403d;background:var(--sand);border-radius:12px;padding:16px 18px;}
+
+  .qblock{margin-top:24px;}
+  .qblock.pending{opacity:.4;pointer-events:none;}
+  .qhead{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--coral);font-weight:800;margin-bottom:5px;}
+  .qtext{font-size:16px;font-weight:700;margin-bottom:16px;}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;}
+  @media(max-width:540px){.grid{grid-template-columns:1fr;}}
+  .tile{text-align:left;font:inherit;font-size:14.5px;font-weight:600;cursor:pointer;background:var(--paper);color:var(--ink);border:1.5px solid var(--line);border-radius:13px;padding:15px 16px;transition:border-color .15s,background .15s,transform .05s;position:relative;}
+  .tile:hover:not(:disabled){border-color:var(--teal);background:var(--teal-soft);}
+  .tile:active:not(:disabled){transform:scale(.99);}
+  .tile:disabled{cursor:default;}
+  .tile.correct{border-color:var(--ok);background:var(--okbg);}
+  .tile.wrong{border-color:var(--no);background:var(--nobg);}
+  .tile.reveal{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok);}
+  .tile .m{position:absolute;top:12px;right:13px;font-weight:800;}
+
+  .fb{margin-top:15px;border-radius:12px;padding:14px 16px;font-size:14px;display:none;}
+  .fb.show{display:block;}
+  .fb .lab{font-weight:800;text-transform:uppercase;letter-spacing:.07em;font-size:11.5px;display:block;margin-bottom:3px;}
+  .fb.ok{background:var(--okbg);color:#0b5a53;border:1px solid #bfe3dd;}
+  .fb.no{background:var(--nobg);color:#8a2f27;border:1px solid #f0c6c0;}
+
+  .actionbar{display:flex;justify-content:flex-end;margin-top:22px;}
+  .btn{font:inherit;font-weight:700;font-size:14px;cursor:pointer;border:none;background:var(--teal);color:#fff;padding:12px 28px;border-radius:99px;display:none;}
+  .btn.show{display:inline-block;}
+  .btn:hover{filter:brightness(1.1);}
+
+  /* done */
+  .done{display:none;text-align:center;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:44px 30px;box-shadow:0 4px 16px rgba(30,60,55,.05);}
+  .done.show{display:block;}
+  .done .check{width:70px;height:70px;margin:0 auto 18px;border-radius:50%;background:var(--teal-soft);color:var(--teal);display:flex;align-items:center;justify-content:center;font-size:34px;}
+  .done h2{font-size:23px;margin-bottom:8px;}
+  .done p{color:var(--grey);font-size:15px;max-width:460px;margin:0 auto 24px;}
+  .btn.retry{display:inline-block;background:var(--coral);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Nexford University &nbsp;&middot;&nbsp; <b>ENT2100 &mdash; Module 2, Section 2</b></div>
+    <h1>Practice Activity: Market Signal Challenge</h1>
+    <p class="sub">Read each business situation. First spot the strongest market demand signal, then choose the screening criterion that matters most.</p>
+  </header>
+
+  <div class="steps" id="steps"></div>
+
+  <div id="host"></div>
+
+  <div class="done" id="done">
+    <div class="check">&#10003;</div>
+    <h2>You have completed the Market Signal Challenge.</h2>
+    <p>You practiced spotting market demand signals and matching each opportunity to the screening criterion that matters most.</p>
+    <button class="btn retry" onclick="location.reload()">Start again</button>
+  </div>
+</div>
+
+<script>
+const SIGNALS = ["Unmet customer needs","Changing customer behavior","Industry trends","Market gaps","Customer frustration"];
+const CRITERIA = [
+  "Solve a meaningful customer problem",
+  "Demonstrate market demand",
+  "Align with industry trends",
+  "Create a competitive advantage",
+  "Match available resources"
+];
+
+const SCENARIOS = [
+  {
+    tag:"Scenario 1", name:"Safer Dog Nail Clippers",
+    text:"A founder reads dozens of online reviews where dog owners complain loudly that existing nail clippers are hard to control and sometimes hurt their pets. The reviews are full of annoyance, and many owners say they wish a safer tool existed.",
+    signal:{ answer:"Customer frustration",
+      fb:"The clearest signal here is customer frustration. Owners are openly complaining about a product that causes pain, which is a strong sign an opportunity may exist.",
+      why:{
+        "Customer frustration":"Correct. Loud, repeated complaints about an existing product are a direct expression of customer frustration.",
+        "Unmet customer needs":"Close, but the sharpest signal is the visible frustration in the reviews, not just a quiet unmet need.",
+        "Changing customer behavior":"Not the best fit. Nothing shows owners changing how they act, only that they are frustrated.",
+        "Industry trends":"Not the best fit. The scenario points to individual complaints, not a broad industry trend.",
+        "Market gaps":"Not the best fit. The signal is expressed frustration with a product that already exists, rather than an empty part of the market."
+      }},
+    crit:{ answer:"Solve a meaningful customer problem",
+      fb:"The most relevant screening criterion is whether it solves a meaningful customer problem. Pets being hurt is an important problem to owners.",
+      why:{
+        "Solve a meaningful customer problem":"Correct. A safer clipper directly addresses a painful, important problem for the target customers.",
+        "Demonstrate market demand":"Useful later, but the situation first points to how meaningful the problem is, not proof of willingness to pay.",
+        "Align with industry trends":"Not the focus here. No industry trend is described.",
+        "Create a competitive advantage":"Relevant eventually, but the primary point is the importance of the problem being solved.",
+        "Match available resources":"Not the focus of this situation; no resources are described yet."
+      }}
+  },
+  {
+    tag:"Scenario 2", name:"Childcare in a Growing Suburb",
+    text:"A fast-growing suburb has many young families, but no childcare centers operate there. Parents currently drive 40 minutes to the next town for care. A founder sees that she could be the first and only provider in the area.",
+    signal:{ answer:"Market gaps",
+      fb:"The strongest signal is a market gap. An area full of potential customers has no provider serving it at all.",
+      why:{
+        "Market gaps":"Correct. A location with clear demand and no existing provider is a textbook market gap.",
+        "Unmet customer needs":"Related, but the sharpest signal is the empty, unserved market, which is a gap.",
+        "Customer frustration":"Not the strongest here; no complaints about an existing service are described.",
+        "Changing customer behavior":"Not the best fit. The scenario shows an unserved area, not a shift in how people behave.",
+        "Industry trends":"Not the best fit. This is about one local area with no provider, not a broad industry trend."
+      }},
+    crit:{ answer:"Create a competitive advantage",
+      fb:"The most relevant criterion is creating a competitive advantage. Being the first and only local provider gives parents a clear reason to choose this center.",
+      why:{
+        "Create a competitive advantage":"Correct. Being the only nearby option is a strong reason customers would choose this center over driving 40 minutes away.",
+        "Demonstrate market demand":"There is interest, but the standout point is the advantage of being the only local provider.",
+        "Solve a meaningful customer problem":"It does help, but the situation emphasizes the positioning advantage of being first and only.",
+        "Align with industry trends":"Not the focus; no industry trend is described.",
+        "Match available resources":"Important to plan, but the situation highlights the competitive edge, not resources."
+      }}
+  },
+  {
+    tag:"Scenario 3", name:"Phone-Based Payments for Small Vendors",
+    text:"Over the past two years, customers have increasingly paid with their phones and stopped carrying cash. A founder wants to offer small street vendors a simple phone-based payment tool. In a short survey, many vendors said they would pay a small monthly fee for it.",
+    signal:{ answer:"Changing customer behavior",
+      fb:"The strongest signal is changing customer behavior. Customers are shifting away from cash toward paying with their phones.",
+      why:{
+        "Changing customer behavior":"Correct. A clear shift in how customers pay is a direct example of changing customer behavior.",
+        "Industry trends":"Close, but the scenario centers on how individual customers now pay, which is a behavior change.",
+        "Unmet customer needs":"Not the sharpest signal; the key detail is the shift in payment behavior.",
+        "Customer frustration":"Not the best fit. No complaints or frustration are described.",
+        "Market gaps":"Not the best fit. The main signal is the behavior shift, not an empty market."
+      }},
+    crit:{ answer:"Demonstrate market demand",
+      fb:"The most relevant criterion is demonstrating market demand. Vendors saying they would pay a monthly fee is evidence of willingness to pay.",
+      why:{
+        "Demonstrate market demand":"Correct. Vendors stating they would pay a fee is direct evidence customers are willing to pay.",
+        "Changing customer behavior":"That is the demand signal you already spotted; the screening question here is about evidence of willingness to pay.",
+        "Solve a meaningful customer problem":"It helps vendors, but the standout detail is the evidence that they would pay.",
+        "Align with industry trends":"Relevant background, but the situation emphasizes proof of willingness to pay.",
+        "Match available resources":"Not the focus; no resources are described in this situation."
+      }}
+  }
+];
+
+let sIdx = 0;
+
+const stepsEl = document.getElementById('steps');
+SCENARIOS.forEach((s,i)=>{
+  const pill=document.createElement('div'); pill.className='pill';
+  pill.innerHTML='<div class="dot">'+(i+1)+'</div><div class="lbl">Scenario '+(i+1)+'</div>'+
+                 (i<SCENARIOS.length-1?'<div class="line"></div>':'');
+  stepsEl.appendChild(pill);
+});
+const pills = stepsEl.querySelectorAll('.pill');
+
+function updateSteps(){
+  pills.forEach((p,i)=>{ p.className='pill'+(i<sIdx?' done':'')+(i===sIdx?' active':''); });
+}
+
+function render(){
+  updateSteps();
+  const s = SCENARIOS[sIdx];
+  const host = document.getElementById('host');
+  host.innerHTML='';
+  const card=document.createElement('div'); card.className='card';
+  card.innerHTML =
+    '<div class="stag">'+s.tag+'</div>'+
+    '<div class="sname">'+s.name+'</div>'+
+    '<div class="stext">'+s.text+'</div>'+
+    '<div class="qblock" id="qSignal"></div>'+
+    '<div class="qblock pending" id="qCrit"></div>'+
+    '<div class="actionbar"><button class="btn" id="nextBtn"></button></div>';
+  host.appendChild(card);
+
+  buildQ(card.querySelector('#qSignal'),
+    'Step 1 — Market demand signal',
+    'Which is the STRONGEST market demand signal in this situation?',
+    SIGNALS, s.signal, ()=>{
+      const qc=card.querySelector('#qCrit');
+      qc.classList.remove('pending');
+      buildQ(qc,
+        'Step 2 — Opportunity screening',
+        'Which screening criterion is MOST relevant here?',
+        CRITERIA, s.crit, ()=>{
+          const nb=card.querySelector('#nextBtn');
+          nb.textContent = (sIdx===SCENARIOS.length-1)?'Finish':'Next scenario';
+          nb.className='btn show';
+        });
+    });
+
+  card.querySelector('#nextBtn').addEventListener('click',()=>{
+    if (sIdx<SCENARIOS.length-1){ sIdx++; render(); window.scrollTo({top:0,behavior:'smooth'}); }
+    else finish();
+  });
+}
+
+function buildQ(container, kicker, prompt, options, data, onDone){
+  container.innerHTML =
+    '<div class="qhead">'+kicker+'</div><div class="qtext">'+prompt+'</div>'+
+    '<div class="grid"></div><div class="fb"></div>';
+  const grid=container.querySelector('.grid');
+  const fb=container.querySelector('.fb');
+
+  options.forEach(opt=>{
+    const b=document.createElement('button');
+    b.className='tile'; b.innerHTML='<span>'+opt+'</span>';
+    b.addEventListener('click',()=>{
+      const tiles=grid.querySelectorAll('.tile');
+      tiles.forEach(t=>t.disabled=true);
+      const correct = (opt===data.answer);
+      // reveal correct
+      options.forEach((o,i)=>{ if(o===data.answer && !correct) tiles[i].classList.add('reveal'); });
+      if(correct){
+        b.classList.add('correct');
+        b.innerHTML='<span>'+opt+'</span><span class="m">&#10003;</span>';
+        fb.className='fb show ok';
+        fb.innerHTML='<span class="lab">Correct</span>'+data.fb;
+      } else {
+        b.classList.add('wrong');
+        b.innerHTML='<span>'+opt+'</span><span class="m">&times;</span>';
+        fb.className='fb show no';
+        fb.innerHTML='<span class="lab">Not the strongest choice</span>'+data.why[opt]+' &nbsp;<b>Best answer:</b> '+data.answer+'.';
+      }
+      onDone();
+    });
+    grid.appendChild(b);
+  });
+}
+
+function finish(){
+  sIdx = SCENARIOS.length;
+  updateSteps();
+  pills.forEach(p=>p.className='pill done');
+  document.getElementById('host').style.display='none';
+  document.getElementById('done').classList.add('show');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+render();
+</script>
+</body>
+</html>
